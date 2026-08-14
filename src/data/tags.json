@@ -1,12 +1,12 @@
 [
   {
-    "_id": { "$oid": "699426acbfb07d6db09a0507" },
-    "tagname": "PT_I5_0",
+    "_id": { "$oid": "699426acbfb07d6db0900000" },
+    "tagname": "YourTagName",
     "datatype": "number",
-    "latestValue": 0.3100000023841858,
+    "latestValue": 0.10,
     "unit": "Bar",
-    "plcName": "Demo Production_PLC",
-    "assetId": [{ "$oid": "699449bbbfb07d6db09adb14" }],
+    "plcName": "YourPLCName",
+    "assetId": [{ "$oid": "699449bbbfb07d6db000000" }],
     "isActive": true,
     "ranges": { "minValue": 0.9, "maxValue": 1.1 },
     "health": true,

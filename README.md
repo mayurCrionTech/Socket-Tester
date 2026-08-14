@@ -17,10 +17,10 @@ The expected format is MongoDB Extended JSON, for example:
 ```json
 [
   {
-    "_id": { "$oid": "699426acbfb07d6db09a0507" },
-    "tagname": "PT_I5_0",
+    "_id": { "$oid": "699426acbfb07d6db0000500" },
+    "tagname": "YOUR_TAG_NAME",
     "unit": "Bar",
-    "plcName": "PT Production_PLC"
+    "plcName": "YOUR_PLC_Name"
   }
 ]
 ```
