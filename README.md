@@ -1,46 +1,83 @@
 # live-data Socket Tester
 
-A tiny React app to test your Socket.IO `/live-data` namespace (`liveDataHandler`).
+A React/Vite Socket.IO tester for the `/live-data` namespace.
 
-## Run it
+## Tag lookup is now fully local
+
+The app no longer uses MongoDB, Mongoose, Express, or the small tag lookup API.
+Tag metadata is loaded from:
+
+```text
+src/data/tags.json
+```
+
+Export the `tag_lives` collection from MongoDB as JSON and replace this file with that export.
+The expected format is MongoDB Extended JSON, for example:
+
+```json
+[
+  {
+    "_id": { "$oid": "699426acbfb07d6db09a0507" },
+    "tagname": "PT_I5_0",
+    "unit": "Bar",
+    "plcName": "PT Production_PLC"
+  }
+]
+```
+
+The app converts `_id.$oid` to a string internally.
+
+## Search tag
+
+The Search tag field searches the local JSON by:
+
+- `tagname` — case-insensitive partial match
+- `_id` — case-insensitive partial match
+
+Selecting a result adds its Mongo ObjectId to the join payload.
+
+## Latest values
+
+The Latest values table has a search field directly below every column:
+
+- Emit key
+- Tag id
+- Tag name
+- Value
+- Timestamp
+
+Filters can be combined.
+
+## Important architecture note
+
+You do **not** need the tag lookup backend anymore. However, the Socket.IO backend is still required because this application connects to it to receive live events.
+
+```text
+MongoDB tag_lives export
+        |
+        v
+src/data/tags.json
+        |
+        v
+React app
+  |         \
+  |          -> local tag search / tag metadata
+  v
+Socket.IO backend  -> live values/events
+```
+
+## Run
 
 ```bash
 npm install
 npm run dev
 ```
 
-Opens at `http://localhost:5173`.
+For a production build:
 
-## How to use
+```bash
+npm run build
+npm run preview
+```
 
-1. **Connect** — enter your backend's base URL (e.g. `http://localhost:3000`,
-   whatever host/port your Express + Socket.IO server runs on) and click
-   **Connect**. The app connects to `<serverUrl>/live-data`.
-2. **Join Room** — enter a room name and one or more tag rows:
-   - **Tag ID**: the Mongo `_id` string of the tag (matches what your
-     `join_room` handler expects in `tags: [{ id, mode, key }]`).
-   - **Mode**: `direct` (server emits on the tag id) or `batch` (server emits
-     on your chosen batch key).
-   - **Batch Key**: only used when mode is `batch`.
-   Click **Join room** to emit `join_room` with `{ room, tags }`.
-3. **Latest values** — a live table, deduped by emit key, of the most recent
-   payload received for each tag/key (works for direct emits, batch array
-   emits, and the special watcher tags — truck counter, setpoint deviation,
-   maintenance expired — since they emit by their own id).
-4. **Raw event log** — every single socket event received, newest first,
-   since the app uses `socket.onAny(...)` — useful for seeing exactly what
-   event names the server is using without guessing.
-
-## Notes specific to your `liveDataHandler.js`
-
-- The special tag ids handled server-side (`specialLiveTags`, `truckCounter`,
-  `setpointDeviationCounter`, `maintenanceExpiredCounter`) will emit
-  immediately on join and then continue emitting on value change — you don't
-  need to do anything special, just include their id in the tags list you
-  join with (or watch the raw log if you're not sure of the id).
-- For everything else, the server streams a "chunk" of `TagHistory` at 1
-  value/second based on the hardcoded playback window in the handler — so
-  after joining, expect one update per second per subscribed tag.
-- If you enabled `USE_LIVE_SOCKET_FORWARDING=true` on the server, any
-  `internal_live_update` payloads get broadcast immediately too — those will
-  show up in the log/table the same way.
+No `.env`, MongoDB connection, Express server, or tag API is required by the frontend.

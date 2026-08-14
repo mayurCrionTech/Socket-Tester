@@ -1,0 +1,20 @@
+[
+  {
+    "_id": { "$oid": "699426acbfb07d6db09a0507" },
+    "tagname": "PT_I5_0",
+    "datatype": "number",
+    "latestValue": 0.3100000023841858,
+    "unit": "Bar",
+    "plcName": "Demo Production_PLC",
+    "assetId": [{ "$oid": "699449bbbfb07d6db09adb14" }],
+    "isActive": true,
+    "ranges": { "minValue": 0.9, "maxValue": 1.1 },
+    "health": true,
+    "plcMetadata": { "dbAddress": "01" },
+    "createdAt": { "$date": "2026-02-17T08:28:28.621Z" },
+    "updatedAt": { "$date": "2026-08-12T13:42:48.241Z" },
+    "__v": 0,
+    "lastUpdated": { "$date": "2026-08-12T13:42:41.523Z" },
+    "source": "PLC"
+  }
+]
