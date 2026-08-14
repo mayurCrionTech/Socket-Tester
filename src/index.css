@@ -18,6 +18,7 @@ body {
 header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -25,6 +26,18 @@ header {
 header h1 {
   font-size: 20px;
   margin: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.uptime {
+  font-size: 12px;
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
 }
 
 .status-pill {
@@ -52,7 +65,20 @@ header h1 {
   margin-bottom: 18px;
 }
 
-.panel h2 {
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.panel-head h2 {
+  margin: 0;
+}
+
+h2 {
   font-size: 15px;
   margin: 0 0 12px 0;
   color: #a9b1c2;
@@ -86,6 +112,7 @@ header h1 {
 
 .row.buttons {
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 button {
@@ -96,14 +123,19 @@ button {
   color: white;
   font-size: 13px;
   cursor: pointer;
+  transition: filter 0.1s ease, opacity 0.1s ease;
 }
 
 button:hover {
   filter: brightness(1.1);
 }
 
+button:active {
+  filter: brightness(0.9);
+}
+
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -112,9 +144,26 @@ button.danger {
   border-color: #b91c1c;
 }
 
+button.ghost {
+  background: transparent;
+  border-color: #3a3f4b;
+  color: #c3c9d4;
+}
+
+button.ghost.active {
+  background: #1e293b;
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
 button.small {
-  padding: 4px 8px;
+  padding: 4px 10px;
   font-size: 12px;
+}
+
+.inline-msg {
+  font-size: 12px;
+  color: #4ade80;
 }
 
 .status-msg {
@@ -174,6 +223,31 @@ button.small {
   font-size: 12px;
 }
 
+.log-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.event-rate {
+  font-size: 11px;
+  color: #6b7280;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.log-filter {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #2c313c;
+  background: #0f1115;
+  color: #e6e8eb;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
 .log-line {
   display: flex;
   gap: 8px;
@@ -203,4 +277,33 @@ button.small {
   text-align: center;
   padding: 20px;
   font-size: 13px;
+}
+
+.health-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.health-dot.ok {
+  background: #4ade80;
+}
+
+.health-dot.bad {
+  background: #f87171;
+}
+
+.values-table tr.flash {
+  animation: flash-row 1.2s ease-out;
+}
+
+@keyframes flash-row {
+  0% {
+    background: rgba(59, 130, 246, 0.35);
+  }
+  100% {
+    background: transparent;
+  }
 }
