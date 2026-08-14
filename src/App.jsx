@@ -5,8 +5,15 @@ import tagsData from "./data/tags.json";
 const MAX_LOG_ENTRIES = 300;
 
 const FORBIDDEN_HEADERS = new Set([
-  "user-agent", "host", "content-length", "connection", "accept-encoding",
-  "origin", "cookie", "referer", "date",
+  "user-agent",
+  "host",
+  "content-length",
+  "connection",
+  "accept-encoding",
+  "origin",
+  "cookie",
+  "referer",
+  "date",
 ]);
 
 function normalizeTag(tag) {
@@ -20,7 +27,9 @@ function normalizeTag(tag) {
   };
 }
 
-const localTags = Array.isArray(tagsData) ? tagsData.map(normalizeTag).filter((t) => t._id) : [];
+const localTags = Array.isArray(tagsData)
+  ? tagsData.map(normalizeTag).filter((t) => t._id)
+  : [];
 const tagMap = new Map(localTags.map((tag) => [tag._id, tag]));
 
 function isObjectIdLike(str) {
@@ -48,7 +57,9 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem("live-data-tester-theme");
     if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    return window.matchMedia?.("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
   });
 
   useEffect(() => {
@@ -59,12 +70,12 @@ export default function App() {
   const [serverUrl, setServerUrl] = useState("https://dicvbe.clonos.in");
   const [authToken, setAuthToken] = useState("");
   const [tokenMode, setTokenMode] = useState("auth");
-  const [customHeaders, setCustomHeaders] = useState([{ key: "x-device-key", value: "" }]);
+  const [customHeaders, setCustomHeaders] = useState([
+    { key: "x-device-key", value: "" },
+  ]);
   const [namespace, setNamespace] = useState("/live-data");
   const [room, setRoom] = useState("PaintShop");
-  const [tags, setTags] = useState([
-    { id: "699426acbfb07d6db09a050a", mode: "direct", key: "" },
-  ]);
+  const [tags, setTags] = useState([]);
 
   const [tagSearchQuery, setTagSearchQuery] = useState("");
   const [tagSearchOpen, setTagSearchOpen] = useState(false);
@@ -128,7 +139,9 @@ export default function App() {
     socketRef.current = null;
 
     setStatusMsg("Connecting...");
-    const ns = namespace.trim() ? `/${namespace.trim().replace(/^\/+/, "")}` : "";
+    const ns = namespace.trim()
+      ? `/${namespace.trim().replace(/^\/+/, "")}`
+      : "";
     const target = serverUrl.replace(/\/+$/, "") + ns;
     const opts = { transports: ["websocket", "polling"], reconnection: true };
 
@@ -164,7 +177,9 @@ export default function App() {
     pushLog("[connecting]", {
       target,
       tokenMode: token ? tokenMode : "none",
-      tokenPreview: token ? `${token.slice(0, 6)}...(${token.length} chars)` : undefined,
+      tokenPreview: token
+        ? `${token.slice(0, 6)}...(${token.length} chars)`
+        : undefined,
       headersApplied: Object.keys(appliedHeaders),
       headersSkipped: skippedHeaders.length ? skippedHeaders : undefined,
     });
@@ -218,7 +233,9 @@ export default function App() {
           const ts = Date.now();
           setRecentlyUpdated((prevR) => {
             const nextR = { ...prevR };
-            touched.forEach((key) => { nextR[key] = ts; });
+            touched.forEach((key) => {
+              nextR[key] = ts;
+            });
             return nextR;
           });
         }
@@ -260,7 +277,9 @@ export default function App() {
     socketRef.current.emit("join_room", payload);
     pushLog("[emit join_room]", payload);
     setJoined(true);
-    setStatusMsg(`Joined room "${payload.room}" with ${payload.tags.length} tag(s)`);
+    setStatusMsg(
+      `Joined room "${payload.room}" with ${payload.tags.length} tag(s)`,
+    );
   }
 
   function sendConfigureBatching() {
@@ -271,7 +290,9 @@ export default function App() {
 
   async function copyJoinPayload() {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(joinPayload(), null, 2));
+      await navigator.clipboard.writeText(
+        JSON.stringify(joinPayload(), null, 2),
+      );
       setCopyMsg("Copied!");
     } catch {
       setCopyMsg("Copy failed");
@@ -296,7 +317,9 @@ export default function App() {
   }
 
   function downloadLog() {
-    const blob = new Blob([JSON.stringify(log, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(log, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -314,7 +337,9 @@ export default function App() {
   useEffect(() => () => socketRef.current?.disconnect(), []);
 
   function updateTag(idx, field, value) {
-    setTags((prev) => prev.map((t, i) => (i === idx ? { ...t, [field]: value } : t)));
+    setTags((prev) =>
+      prev.map((t, i) => (i === idx ? { ...t, [field]: value } : t)),
+    );
   }
 
   function addTagRow() {
@@ -334,7 +359,10 @@ export default function App() {
     if (!q) return localTags.slice(0, 15);
     return localTags
       .filter((tag) => {
-        return tag.tagname.toLowerCase().includes(q) || tag._id.toLowerCase().includes(q);
+        return (
+          tag.tagname.toLowerCase().includes(q) ||
+          tag._id.toLowerCase().includes(q)
+        );
       })
       .slice(0, 30);
   }, [tagSearchQuery]);
@@ -347,18 +375,22 @@ export default function App() {
   function addTagFromSearchResult(result) {
     const id = result._id;
     setTags((prev) => {
-      if (prev.some((t) => t.id.toLowerCase() === id.toLowerCase())) return prev;
+      if (prev.some((t) => t.id.toLowerCase() === id.toLowerCase()))
+        return prev;
       const firstEmpty = prev.findIndex((t) => !t.id.trim());
       const newRow = { id, mode: "direct", key: "" };
-      if (firstEmpty !== -1) return prev.map((t, i) => (i === firstEmpty ? newRow : t));
+      if (firstEmpty !== -1)
+        return prev.map((t, i) => (i === firstEmpty ? newRow : t));
       return [...prev, newRow];
     });
-    setTagSearchQuery("");
+    // setTagSearchQuery("");
     setTagSearchOpen(false);
   }
 
   function updateHeader(idx, field, value) {
-    setCustomHeaders((prev) => prev.map((h, i) => (i === idx ? { ...h, [field]: value } : h)));
+    setCustomHeaders((prev) =>
+      prev.map((h, i) => (i === idx ? { ...h, [field]: value } : h)),
+    );
   }
 
   function addHeaderRow() {
@@ -393,15 +425,21 @@ export default function App() {
         timestamp: formatTimestamp(v?.timestamp),
       };
       return Object.entries(valueFilters).every(([field, query]) => {
-        return !query.trim() || values[field].toLowerCase().includes(query.trim().toLowerCase());
+        return (
+          !query.trim() ||
+          values[field].toLowerCase().includes(query.trim().toLowerCase())
+        );
       });
     });
   }, [valueRows, valueFilters]);
 
   const filteredLog = logFilter.trim()
-    ? log.filter((e) =>
-        e.event.toLowerCase().includes(logFilter.toLowerCase()) ||
-        JSON.stringify(e.payload).toLowerCase().includes(logFilter.toLowerCase())
+    ? log.filter(
+        (e) =>
+          e.event.toLowerCase().includes(logFilter.toLowerCase()) ||
+          JSON.stringify(e.payload)
+            .toLowerCase()
+            .includes(logFilter.toLowerCase()),
       )
     : log;
 
@@ -413,7 +451,10 @@ export default function App() {
         <h1>live-data Socket Tester</h1>
         <div className="header-right">
           {connected && <span className="uptime">up {uptime}</span>}
-          <button className="theme-toggle" onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}>
+          <button
+            className="theme-toggle"
+            onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          >
             {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
           </button>
           <span className={`status-pill ${connected ? "on" : "off"}`}>
@@ -423,19 +464,42 @@ export default function App() {
       </header>
 
       <section className="panel">
-        <div className="panel-head"><h2>1. Connection</h2></div>
+        <div className="panel-head">
+          <h2>1. Connection</h2>
+        </div>
         <div className="row">
           <label>Server URL</label>
-          <input value={serverUrl} onChange={(e) => setServerUrl(e.target.value)} disabled={connected} placeholder="http://localhost:3000" />
+          <input
+            value={serverUrl}
+            onChange={(e) => setServerUrl(e.target.value)}
+            disabled={connected}
+            placeholder="http://localhost:3000"
+          />
         </div>
         <div className="row">
           <label>Namespace</label>
-          <input value={namespace} onChange={(e) => setNamespace(e.target.value)} disabled={connected} placeholder="/live-data" />
+          <input
+            value={namespace}
+            onChange={(e) => setNamespace(e.target.value)}
+            disabled={connected}
+            placeholder="/live-data"
+          />
         </div>
         <div className="row">
           <label>Auth token</label>
-          <input value={authToken} onChange={(e) => setAuthToken(e.target.value)} disabled={connected} type="password" placeholder="paste JWT / token (optional)" />
-          <select value={tokenMode} onChange={(e) => setTokenMode(e.target.value)} disabled={connected} style={{ flex: "0 0 190px" }}>
+          <input
+            value={authToken}
+            onChange={(e) => setAuthToken(e.target.value)}
+            disabled={connected}
+            type="password"
+            placeholder="paste JWT / token (optional)"
+          />
+          <select
+            value={tokenMode}
+            onChange={(e) => setTokenMode(e.target.value)}
+            disabled={connected}
+            style={{ flex: "0 0 190px" }}
+          >
             <option value="auth">handshake.auth.token</option>
             <option value="query">handshake.query.token</option>
             <option value="header">Authorization header</option>
@@ -443,38 +507,100 @@ export default function App() {
           </select>
         </div>
 
-        <div className="row" style={{ alignItems: "flex-start", marginBottom: 4 }}>
+        <div
+          className="row"
+          style={{ alignItems: "flex-start", marginBottom: 4 }}
+        >
           <label style={{ marginTop: 8 }}>Custom headers</label>
           <div style={{ flex: 1 }}>
             <table className="tag-table">
-              <thead><tr><th>Header</th><th>Value</th><th></th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Header</th>
+                  <th>Value</th>
+                  <th></th>
+                </tr>
+              </thead>
               <tbody>
                 {customHeaders.map((h, idx) => {
-                  const forbidden = h.key.trim() && FORBIDDEN_HEADERS.has(h.key.trim().toLowerCase());
+                  const forbidden =
+                    h.key.trim() &&
+                    FORBIDDEN_HEADERS.has(h.key.trim().toLowerCase());
                   return (
                     <tr key={idx}>
-                      <td><input value={h.key} onChange={(e) => updateHeader(idx, "key", e.target.value)} disabled={connected} placeholder="x-device-key" style={forbidden ? { borderColor: "var(--bad)" } : undefined} /></td>
-                      <td><input value={h.value} onChange={(e) => updateHeader(idx, "value", e.target.value)} disabled={connected} placeholder="value (optional)" /></td>
-                      <td><button className="danger small" onClick={() => removeHeaderRow(idx)} disabled={connected}>✕</button></td>
+                      <td>
+                        <input
+                          value={h.key}
+                          onChange={(e) =>
+                            updateHeader(idx, "key", e.target.value)
+                          }
+                          disabled={connected}
+                          placeholder="x-device-key"
+                          style={
+                            forbidden
+                              ? { borderColor: "var(--bad)" }
+                              : undefined
+                          }
+                        />
+                      </td>
+                      <td>
+                        <input
+                          value={h.value}
+                          onChange={(e) =>
+                            updateHeader(idx, "value", e.target.value)
+                          }
+                          disabled={connected}
+                          placeholder="value (optional)"
+                        />
+                      </td>
+                      <td>
+                        <button
+                          className="danger small"
+                          onClick={() => removeHeaderRow(idx)}
+                          disabled={connected}
+                        >
+                          ✕
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-            <button className="ghost small" onClick={addHeaderRow} disabled={connected}>+ Add header</button>
+            <button
+              className="ghost small"
+              onClick={addHeaderRow}
+              disabled={connected}
+            >
+              + Add header
+            </button>
           </div>
         </div>
 
         <div className="row buttons">
-          {!connected ? <button onClick={connect}>Connect</button> : <button className="danger" onClick={disconnect}>Disconnect</button>}
-          <button onClick={sendConfigureBatching} disabled={!connected}>Send configure_batching (no-op)</button>
-          <button className="ghost" onClick={clearAll}>Clear everything</button>
+          {!connected ? (
+            <button onClick={connect}>Connect</button>
+          ) : (
+            <button className="danger" onClick={disconnect}>
+              Disconnect
+            </button>
+          )}
+          <button onClick={sendConfigureBatching} disabled={!connected}>
+            Send configure_batching (no-op)
+          </button>
+          <button className="ghost" onClick={clearAll}>
+            Clear everything
+          </button>
         </div>
-        <p className="status-msg">{statusMsg} {socketId ? `— socket id: ${socketId}` : ""}</p>
+        <p className="status-msg">
+          {statusMsg} {socketId ? `— socket id: ${socketId}` : ""}
+        </p>
       </section>
 
       <section className="panel">
-        <div className="panel-head"><h2>2. Join Room</h2></div>
+        <div className="panel-head">
+          <h2>2. Join Room</h2>
+        </div>
         <div className="row">
           <label>Room</label>
           <input value={room} onChange={(e) => setRoom(e.target.value)} />
@@ -491,40 +617,98 @@ export default function App() {
           {tagSearchOpen && (
             <div className="search-dropdown">
               {tagSearchResults.length === 0 ? (
-                <div className="search-row muted">No matches in local tags.json.</div>
+                <div className="search-row muted">
+                  No matches in local tags.json.
+                </div>
               ) : (
                 tagSearchResults.map((r) => (
-                  <div key={r._id} className="search-row" onClick={() => addTagFromSearchResult(r)}>
-                    <span className="search-name">{r.tagname || "(unnamed)"}</span>
+                  <div
+                    key={r._id}
+                    className="search-row"
+                    onClick={() => addTagFromSearchResult(r)}
+                  >
+                    <span className="search-name">
+                      {r.tagname || "(unnamed)"}
+                    </span>
                     <span className="search-meta">
-                      {r.plcName ? `${r.plcName} · ` : ""}
-                      {r.latestValue !== undefined ? `${r.latestValue}${r.unit ? ` ${r.unit}` : ""}` : ""}
+                      {r.plcName ? `${r.plcName}` : ""}
+                      {/* {r.latestValue !== undefined
+                        ? `${r.latestValue}${r.unit ? ` ${r.unit}` : ""}`
+                        : ""} */}
                     </span>
                     <span className="search-id">{r._id}</span>
                   </div>
                 ))
               )}
             </div>
-          )}
-          <button className="ghost small" onClick={() => setTagSearchOpen(false)}>Close</button>
+          )}<button className="ghost small" onClick={() => setTagSearchQuery("")}>
+            ❎
+          </button>
+          <button
+            className="ghost small"
+            onClick={() => setTagSearchOpen(false)}
+          >
+            Close
+          </button>
         </div>
 
-        <p className="status-msg">Loaded <strong>{localTags.length}</strong> tags from <code>src/data/tags.json</code>. No tag lookup API is required.</p>
+        <p className="status-msg">
+          Loaded <strong>{localTags.length}</strong> tags from{" "}
+          <code>src/data/tags.json</code>. No tag lookup API is required.
+        </p>
 
         <table className="tag-table">
-          <thead><tr><th>Tag ID</th><th>Mode</th><th>Batch Key</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th>Tag ID</th>
+              <th>Mode</th>
+              <th>Batch Key</th>
+              <th></th>
+            </tr>
+          </thead>
           <tbody>
             {tags.map((t, idx) => {
               const info = tagMap.get(t.id.trim());
               return (
                 <tr key={idx}>
                   <td>
-                    <input value={t.id} onChange={(e) => updateTag(idx, "id", e.target.value)} placeholder="Mongo ObjectId" />
-                    {info?.tagname && <div className="tag-name-hint">{info.tagname}{info.unit ? ` · ${info.unit}` : ""}</div>}
+                    <input
+                      value={t.id}
+                      onChange={(e) => updateTag(idx, "id", e.target.value)}
+                      placeholder="Mongo ObjectId"
+                    />
+                    {info?.tagname && (
+                      <div className="tag-name-hint">
+                        {info.tagname}
+                        {info.unit ? ` · ${info.unit}` : ""}
+                      </div>
+                    )}
                   </td>
-                  <td><select value={t.mode} onChange={(e) => updateTag(idx, "mode", e.target.value)}><option value="direct">direct</option><option value="batch">batch</option></select></td>
-                  <td><input value={t.key} onChange={(e) => updateTag(idx, "key", e.target.value)} placeholder="default" disabled={t.mode !== "batch"} /></td>
-                  <td><button className="danger small" onClick={() => removeTagRow(idx)}>✕</button></td>
+                  <td>
+                    <select
+                      value={t.mode}
+                      onChange={(e) => updateTag(idx, "mode", e.target.value)}
+                    >
+                      <option value="direct">direct</option>
+                      <option value="batch">batch</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      value={t.key}
+                      onChange={(e) => updateTag(idx, "key", e.target.value)}
+                      placeholder="default"
+                      disabled={t.mode !== "batch"}
+                    />
+                  </td>
+                  <td>
+                    <button
+                      className="danger small"
+                      onClick={() => removeTagRow(idx)}
+                    >
+                      ✕
+                    </button>
+                  </td>
                 </tr>
               );
             })}
@@ -533,17 +717,35 @@ export default function App() {
 
         <div className="row buttons">
           <button onClick={addTagRow}>+ Add tag row</button>
-          <button className="ghost" onClick={resetTags}>Clear tags</button>
-          <button onClick={joinRoom} disabled={!connected}>{joined ? "Re-join room" : "Join room"}</button>
-          <button className="ghost" onClick={copyJoinPayload}>Copy join payload</button>
+          <button className="ghost" onClick={resetTags}>
+            Clear tags
+          </button>
+          <button onClick={joinRoom} disabled={!connected}>
+            {joined ? "Re-join room" : "Join room"}
+          </button>
+          <button className="ghost" onClick={copyJoinPayload}>
+            Copy join payload
+          </button>
           {copyMsg && <span className="inline-msg">{copyMsg}</span>}
         </div>
       </section>
 
       <section className="panel wide">
         <div className="panel-head">
-          <h2>3. Latest values ({filteredValueRows.length}{filteredValueRows.length !== valueRows.length ? ` / ${valueRows.length}` : ""})</h2>
-          <button className="ghost small" onClick={clearValues} disabled={!valueRows.length}>Clear</button>
+          <h2>
+            3. Latest values ({filteredValueRows.length}
+            {filteredValueRows.length !== valueRows.length
+              ? ` / ${valueRows.length}`
+              : ""}
+            )
+          </h2>
+          <button
+            className="ghost small"
+            onClick={clearValues}
+            disabled={!valueRows.length}
+          >
+            Clear
+          </button>
         </div>
         <div className="scroll-box scroll-box-wide">
           <table className="values-table">
@@ -570,19 +772,31 @@ export default function App() {
             </thead>
             <tbody>
               {filteredValueRows.map(({ key, v, id, info }) => {
-                const isFresh = recentlyUpdated[key] && now - recentlyUpdated[key] < 1200;
+                const isFresh =
+                  recentlyUpdated[key] && now - recentlyUpdated[key] < 1200;
                 return (
                   <tr key={key} className={isFresh ? "flash" : ""}>
                     <td>{v.emitKey || key}</td>
                     <td>{id || <span className="muted">—</span>}</td>
-                    <td>{info?.tagname || <span className="muted">—</span>}{info?.unit ? <span className="unit-tag"> {info.unit}</span> : null}</td>
+                    <td>
+                      {info?.tagname || <span className="muted">—</span>}
+                      {info?.unit ? (
+                        <span className="unit-tag"> {info.unit}</span>
+                      ) : null}
+                    </td>
                     <td>{stringifyValue(v.val)}</td>
                     <td>{formatTimestamp(v.timestamp)}</td>
                   </tr>
                 );
               })}
               {!filteredValueRows.length && (
-                <tr><td colSpan={5} className="empty">{valueRows.length ? "No rows match the column filters." : "No data yet — connect and join a room."}</td></tr>
+                <tr>
+                  <td colSpan={5} className="empty">
+                    {valueRows.length
+                      ? "No rows match the column filters."
+                      : "No data yet — connect and join a room."}
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -591,16 +805,51 @@ export default function App() {
 
       <section className="panel wide">
         <div className="panel-head">
-          <h2>4. Raw event log ({filteredLog.length}{logFilter ? ` / ${log.length}` : ""})</h2>
+          <h2>
+            4. Raw event log ({filteredLog.length}
+            {logFilter ? ` / ${log.length}` : ""})
+          </h2>
           <div className="log-controls">
-            <span className="event-rate">{eventCount} events{lastEventAt ? ` · last ${Math.max(0, Math.round((now - lastEventAt) / 1000))}s ago` : ""}</span>
-            <button className={`ghost small ${logPaused ? "active" : ""}`} onClick={() => setLogPaused((p) => !p)}>{logPaused ? "▶ Resume" : "⏸ Pause"}</button>
-            <button className={`ghost small ${autoScroll ? "active" : ""}`} onClick={() => setAutoScroll((a) => !a)}>Auto-scroll</button>
-            <button className="ghost small" onClick={downloadLog} disabled={!log.length}>Export</button>
-            <button className="ghost small" onClick={clearLog} disabled={!log.length}>Clear</button>
+            <span className="event-rate">
+              {eventCount} events
+              {lastEventAt
+                ? ` · last ${Math.max(0, Math.round((now - lastEventAt) / 1000))}s ago`
+                : ""}
+            </span>
+            <button
+              className={`ghost small ${logPaused ? "active" : ""}`}
+              onClick={() => setLogPaused((p) => !p)}
+            >
+              {logPaused ? "▶ Resume" : "⏸ Pause"}
+            </button>
+            <button
+              className={`ghost small ${autoScroll ? "active" : ""}`}
+              onClick={() => setAutoScroll((a) => !a)}
+            >
+              Auto-scroll
+            </button>
+            <button
+              className="ghost small"
+              onClick={downloadLog}
+              disabled={!log.length}
+            >
+              Export
+            </button>
+            <button
+              className="ghost small"
+              onClick={clearLog}
+              disabled={!log.length}
+            >
+              Clear
+            </button>
           </div>
         </div>
-        <input className="log-filter" placeholder="Filter by event name or payload text..." value={logFilter} onChange={(e) => setLogFilter(e.target.value)} />
+        <input
+          className="log-filter"
+          placeholder="Filter by event name or payload text..."
+          value={logFilter}
+          onChange={(e) => setLogFilter(e.target.value)}
+        />
         <div className="scroll-box log-box">
           {filteredLog.map((e, i) => (
             <div key={i} className="log-line">
@@ -609,7 +858,11 @@ export default function App() {
               <span className="log-payload">{JSON.stringify(e.payload)}</span>
             </div>
           ))}
-          {!filteredLog.length && <div className="empty">{log.length ? "No events match filter." : "No events yet."}</div>}
+          {!filteredLog.length && (
+            <div className="empty">
+              {log.length ? "No events match filter." : "No events yet."}
+            </div>
+          )}
           <div ref={logEndRef} />
         </div>
       </section>
